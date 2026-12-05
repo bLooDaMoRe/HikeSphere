@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>My Favorite Trails</h1>
+
+  {% if favorites %}
+    <ul>
+      {% for favorite in favorites %}
+        <li>
+          <a href="{% url 'trails:detail' favorite.trail.pk %}">
+            {{ favorite.trail.name }}
+          </a>
+          <a href="{% url 'favorites:delete' favorite.pk %}">Remove from Favorites</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>You have no favorite trails yet.</p>
+  {% endif %}
+{% endblock %}

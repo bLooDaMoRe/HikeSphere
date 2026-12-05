@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Remove Favorite</h1>
+
+  <p>Are you sure you want to remove "{{ object.trail.name }}" from your favorites?</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm Remove</button>
+  </form>
+
+  <p>
+    <a href="{% url 'favorites:list' %}">Cancel</a>
+  </p>
+{% endblock %}

@@ -25,4 +25,5 @@ urlpatterns = [
     path("", home, name="home"),
     path("trails/", include("trails.urls")),
     path("activities/", include("activities.urls")),
+    path("favorites/", include("favorites.urls")),
 ]

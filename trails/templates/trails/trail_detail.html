@@ -43,6 +43,14 @@
         </div>
     {% endwith %}
 
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'favorites:add' %}">
+            {% csrf_token %}
+            <input type="hidden" name="trail" value="{{ trail.pk }}">
+            <button type="submit">Add to Favorites</button>
+        </form>
+    {% endif %}
+
     <div>
         {% if perms.trails.change_trail %}
             <a href="{% url 'trails:update' trail.pk %}">Edit</a>

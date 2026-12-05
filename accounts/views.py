@@ -1,14 +1,23 @@
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import Group
+from django.db import transaction
 from django.shortcuts import redirect, render
 from .forms import RegisterForm, UserUpdateForm, ProfileUpdateForm
 from .models import Profile
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+from datetime import date, timedelta
+from accounts.forms import UserUpdateForm
 
 
 def register(request):
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                user = form.save()
+                hikers_group = Group.objects.get(name="Hikers")
+                user.groups.add(hikers_group)
             return redirect("login")
     else:
         form = RegisterForm()
@@ -40,6 +49,7 @@ def profile(request):
         "profile_form": profile_form,
     }
     return render(request, "accounts/profile.html", context)
+
 
 def home(request):
     return render(request, "home.html")
