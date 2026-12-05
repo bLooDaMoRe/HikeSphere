@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Hiking Trails</h1>
+
+    {% if perms.trails.add_trail %}
+        <p><a href="{% url 'trails:create' %}">Add Trail</a></p>
+    {% endif %}
+
+    {% if trails %}
+        <ul>
+            {% for trail in trails %}
+                <li>
+                    <a href="{% url 'trails:detail' trail.pk %}">{{ trail.name }}</a>
+                    — {{ trail.location }} | {{ trail.distance }} km | {{ trail.get_difficulty_display }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No trails have been added yet.</p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Home - HikeSphere{% endblock %}
+
+{% block content %}
+    <h1>Welcome to HikeSphere</h1>
+    <p>Discover trails, explore nature and join hiking activities.</p>
+
+    {% if user.is_authenticated %}
+        <p>Welcome, {{ user.username }}!</p>
+    {% else %}
+        <p>Join our hiking community today!</p>
+    {% endif %}
+{% endblock %}

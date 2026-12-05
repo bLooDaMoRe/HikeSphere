@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>{{ activity.title }}</h1>
+
+    {% if activity.description %}
+        <p><strong>Description:</strong> {{ activity.description }}</p>
+    {% endif %}
+
+    <p><strong>Trail:</strong> {{ activity.trail.name }}</p>
+    <p><strong>Organizer:</strong> {{ activity.organizer }}</p>
+    <p><strong>Date & Time:</strong> {{ activity.start_date|date:"d.m.Y H:i" }}</p>
+    <p><strong>Max Participants:</strong> {{ activity.max_participants }}</p>
+    <p><strong>Confirmed Participants:</strong> {{ confirmed_count }}</p>
+    <p><strong>Spots Left:</strong> {{ spots_left }}</p>
+
+    {% if user.is_authenticated and user != activity.organizer %}
+        <div>
+            {% if user_participation and user_participation.status == "pending" or user_participation and user_participation.status == "confirmed" %}
+                <p><strong>Your Status:</strong> {{ user_participation.get_status_display }}</p>
+                <form method="post" action="{% url 'activities:cancel' activity.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">Cancel Participation</button>
+                </form>
+            {% elif spots_left > 0 %}
+                <form method="post" action="{% url 'activities:join' activity.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">Join Activity</button>
+                </form>
+            {% else %}
+                <p>No available spots left.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if user.is_authenticated and user == activity.organizer %}
+        <div>
+            <h2>Pending Requests</h2>
+            {% with pending_requests=activity.participations.all %}
+                {% if pending_requests %}
+                    <ul>
+                        {% for participation in pending_requests %}
+                            {% if participation.status == "pending" %}
+                                <li>
+                                    {{ participation.user }} ({{ participation.get_status_display }})
+                                    <form method="post" action="{% url 'activities:approve' activity.pk participation.pk %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit">Approve</button>
+                                    </form>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No participation requests yet.</p>
+                {% endif %}
+            {% endwith %}
+        </div>
+    {% endif %}
+
+    <div>
+        {% if perms.activities.change_activity %}
+            <a href="{% url 'activities:update' activity.pk %}">Edit</a>
+        {% endif %}
+
+        {% if perms.activities.delete_activity %}
+            <a href="{% url 'activities:delete' activity.pk %}">Delete</a>
+        {% endif %}
+    </div>
+
+    <p><a href="{% url 'activities:list' %}">Back to activities</a></p>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Hiking Locations</h1>
+
+    {% if perms.locations.add_location %}
+        <p><a href="{% url 'locations:create' %}">Add location</a></p>
+    {% endif %}
+
+    {% if locations %}
+        <ul>
+            {% for location in locations %}
+                <li>
+                    <a href="{% url 'locations:detail' location.pk %}">{{ location.name }}</a>
+                    — {{ location.country }}, {{ location.region }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No locations have been added yet.</p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>{{ location.name }}</h1>
+
+    <p><strong>Country:</strong> {{ location.country }}</p>
+    <p><strong>Region:</strong> {{ location.region }}</p>
+    <p><strong>Description:</strong> {{ location.description }}</p>
+
+    {% if location.latitude is not None and location.longitude is not None %}
+        <p><strong>Coordinates:</strong> {{ location.latitude }}, {{ location.longitude }}</p>
+    {% endif %}
+
+    <div>
+        {% if perms.locations.change_location %}
+            <a href="{% url 'locations:update' location.pk %}">Edit</a>
+        {% endif %}
+
+        {% if perms.locations.delete_location %}
+            <a href="{% url 'locations:delete' location.pk %}">Delete</a>
+        {% endif %}
+    </div>
+
+    <p><a href="{% url 'locations:list' %}">Back to locations</a></p>
+{% endblock %}

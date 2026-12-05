@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Delete Trail</h1>
+
+    <p>Are you sure you want to delete <strong>{{ trail.name }}</strong>?</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Confirm delete</button>
+    </form>
+
+    <p><a href="{% url 'trails:detail' trail.pk %}">Cancel</a></p>
+{% endblock %}

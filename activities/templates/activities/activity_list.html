@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Activities</h1>
+
+    {% if perms.activities.add_activity %}
+        <p><a href="{% url 'activities:create' %}">Add Activity</a></p>
+    {% endif %}
+
+    {% if activities %}
+        <ul>
+            {% for activity in activities %}
+                <li>
+                    <a href="{% url 'activities:detail' activity.pk %}">{{ activity.title }}</a>
+                    — {{ activity.trail.name }}
+                    | Difficulty: {{ activity.trail.difficulty }}
+                    | Distance: {{ activity.trail.distance }} km
+                    | Organizer: {{ activity.organizer }}
+                    | {{ activity.start_date|date:"d.m.Y H:i" }}
+                    {% if activity.spots_left is not None %}
+                        | Free spots: {{ activity.spots_left }} / {{ activity.max_participants }}
+                    {% elif spots_left is not None %}
+                        | Free spots: {{ spots_left }} / {{ activity.max_participants }}
+                    {% else %}
+                        | Max: {{ activity.max_participants }}
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No upcoming activities have been added yet.</p>
+    {% endif %}
+{% endblock %}
