@@ -22,5 +22,13 @@ class Review(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "trail"],
+                name="unique_review_user_trail",
+            )
+        ]
+
     def __str__(self):
         return f"{self.user} - {self.trail}"

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - HikeSphere{% endblock %}
+
+{% block content %}
+<section>
+    <h1>Server Error</h1>
+    <p>Something went wrong on our server.</p>
+    <a href="{% url 'home' %}">Back to Home</a>
+</section>
+{% endblock %}

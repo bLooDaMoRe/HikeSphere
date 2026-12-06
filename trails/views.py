@@ -9,6 +9,7 @@ from django.views.generic import (
 )
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
+from favorites.models import Favorite
 from .forms import TrailForm
 from .models import Trail
 from .serializers import TrailSerializer
@@ -24,6 +25,24 @@ class TrailDetailView(DetailView):
     model = Trail
     template_name = "trails/trail_detail.html"
     context_object_name = "trail"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            favorite_id = (
+                Favorite.objects.filter(
+                    user=self.request.user,
+                    trail=self.object,
+                )
+                .values_list("pk", flat=True)
+                .first()
+            )
+            context["is_favorite"] = favorite_id is not None
+            context["favorite_id"] = favorite_id
+        else:
+            context["is_favorite"] = False
+            context["favorite_id"] = None
+        return context
 
 
 class TrailCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):

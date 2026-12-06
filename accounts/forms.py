@@ -62,9 +62,16 @@ class RegisterForm(UserCreationForm):
 
 
 class UserUpdateForm(forms.ModelForm):
+    username = forms.CharField(
+        label="Username",
+        required=False,
+        disabled=True,
+    )
+
     class Meta:
         model = User
         fields = [
+            "username",
             "first_name",
             "last_name",
             "email",
@@ -84,6 +91,11 @@ class UserUpdateForm(forms.ModelForm):
             "email": forms.EmailInput(attrs={"placeholder": "name@example.com"}),
             "birth_date": forms.DateInput(attrs={"type": "date"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            self.fields["username"].initial = self.instance.username
 
     def clean_email(self):
         email = (self.cleaned_data.get("email") or "").strip()

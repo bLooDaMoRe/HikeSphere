@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Reviews for {{ trail.name }}</h1>
+
+  {% if user.is_authenticated %}
+    <p>
+      <a href="{% url 'reviews:add' trail.pk %}">Add Review</a>
+    </p>
+  {% endif %}
+
+  {% if reviews %}
+    <ul>
+      {% for review in reviews %}
+        <li>
+          <p><strong>Author:</strong> {{ review.user }}</p>
+          <p><strong>Rating:</strong> {{ review.rating }} / 5</p>
+          {% if review.comment %}
+            <p><strong>Comment:</strong> {{ review.comment }}</p>
+          {% else %}
+            <p><strong>Comment:</strong> No comment provided.</p>
+          {% endif %}
+          <p><strong>Published:</strong> {{ review.created_at|date:"Y-m-d H:i" }}</p>
+
+          {% if user.is_authenticated and review.user == user %}
+            <p>
+              <a href="{% url 'reviews:update' trail.pk review.pk %}">Edit</a>
+              <a href="{% url 'reviews:delete' trail.pk review.pk %}">Delete</a>
+            </p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No reviews yet for this trail.</p>
+  {% endif %}
+
+  <p>
+    <a href="{% url 'trails:detail' trail.pk %}">Back to Trail</a>
+  </p>
+{% endblock %}

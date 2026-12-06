@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Delete Review</h1>
+
+  <p>Are you sure you want to delete your review for <strong>{{ trail.name }}</strong>?</p>
+
+  <p><strong>Rating:</strong> {{ review.rating }} / 5</p>
+  {% if review.comment %}
+    <p><strong>Comment:</strong> {{ review.comment }}</p>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm Delete</button>
+  </form>
+
+  <p>
+    <a href="{% url 'reviews:list' trail.pk %}">Cancel</a>
+  </p>
+{% endblock %}

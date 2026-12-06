@@ -1,0 +1,21 @@
+[33mcommit 2b85cc4a4b8ea2cc81628ceb34cae5ee1be3037c[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: bLooDaMoR <batbobbyy@gmail.com>
+Date:   Sat Dec 5 16:56:32 2026 +0200
+
+    Complete favorites and tests
+
+ accounts/tests.py                                  | 133 [32m++++++++++[m[31m-[m
+ accounts/views.py                                  |  12 [32m+[m[31m-[m
+ activities/tests.py                                | 260 [32m++++++++++++++++++++[m[31m-[m
+ config/urls.py                                     |   1 [32m+[m
+ .../favorites/favorite_confirm_delete.html         |  16 [32m++[m
+ favorites/templates/favorites/favorite_form.html   |  15 [32m++[m
+ favorites/templates/favorites/favorite_list.html   |  20 [32m++[m
+ favorites/urls.py                                  |  15 [32m++[m
+ favorites/views.py                                 |  48 [32m+++[m[31m-[m
+ trails/serializers.py                              |  42 [32m++++[m
+ trails/templates/trails/trail_detail.html          |   8 [32m+[m
+ trails/tests.py                                    | 112 [32m++++++++[m[31m-[m
+ trails/urls.py                                     |   4 [32m+[m
+ trails/views.py                                    |  30 [32m++[m[31m-[m
+ 14 files changed, 708 insertions(+), 8 deletions(-)

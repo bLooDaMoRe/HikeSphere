@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpResponseNotAllowed
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView
@@ -45,3 +46,6 @@ class FavoriteDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return Favorite.objects.filter(user=self.request.user)
+
+    def get(self, request, *args, **kwargs):
+        return HttpResponseNotAllowed(["POST"])

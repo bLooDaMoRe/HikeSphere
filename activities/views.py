@@ -1,7 +1,8 @@
+from asgiref.sync import sync_to_async
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db import transaction
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView, View
@@ -21,6 +22,31 @@ class ActivityListView(ListView):
             .select_related("trail")
             .order_by("start_date")
         )
+
+
+def _get_upcoming_activities():
+    return list(
+        Activity.objects.filter(start_date__gte=timezone.now())
+        .select_related("trail")
+        .order_by("start_date")
+    )
+
+
+async def activity_upcoming_async_view(request):
+    response = await sync_to_async(
+        render,
+        thread_sensitive=True,
+    )(
+        request,
+        "activities/activity_list.html",
+        {
+            "activities": await sync_to_async(
+                _get_upcoming_activities,
+                thread_sensitive=True,
+            )()
+        },
+    )
+    return response
 
 
 class ActivityDetailView(DetailView):

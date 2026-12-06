@@ -144,7 +144,7 @@ class ActivityTests(TestCase):
         self.client.force_login(self.organizer)
 
         url = reverse(
-            "activities:approve",
+            "activities:approve_participation",
             kwargs={
                 "pk": self.activity.pk,
                 "participation_pk": participation.pk,
@@ -245,7 +245,7 @@ class ActivityTests(TestCase):
         self.client.force_login(self.hiker)
 
         url = reverse(
-            "activities:approve",
+            "activities:approve_participation",
             kwargs={
                 "pk": self.activity.pk,
                 "participation_pk": participation.pk,

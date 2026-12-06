@@ -26,4 +26,8 @@ urlpatterns = [
     path("trails/", include("trails.urls")),
     path("activities/", include("activities.urls")),
     path("favorites/", include("favorites.urls")),
+    path("reviews/", include("reviews.urls")),
 ]
+
+handler404 = "config.views.custom_404"
+handler500 = "config.views.custom_500"

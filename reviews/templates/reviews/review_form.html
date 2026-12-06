@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% if review %}
+    <h1>Edit Review for {{ trail.name }}</h1>
+  {% else %}
+    <h1>Add Review for {{ trail.name }}</h1>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit</button>
+  </form>
+
+  <p>
+    <a href="{% url 'reviews:list' trail.pk %}">Back to Reviews</a>
+  </p>
+{% endblock %}

@@ -44,11 +44,18 @@
     {% endwith %}
 
     {% if user.is_authenticated %}
-        <form method="post" action="{% url 'favorites:add' %}">
-            {% csrf_token %}
-            <input type="hidden" name="trail" value="{{ trail.pk }}">
-            <button type="submit">Add to Favorites</button>
-        </form>
+        {% if is_favorite %}
+            <form method="post" action="{% url 'favorites:delete' favorite_id %}">
+                {% csrf_token %}
+                <button type="submit">Remove from Favorites</button>
+            </form>
+        {% else %}
+            <form method="post" action="{% url 'favorites:add' %}">
+                {% csrf_token %}
+                <input type="hidden" name="trail" value="{{ trail.pk }}">
+                <button type="submit">Add to Favorites</button>
+            </form>
+        {% endif %}
     {% endif %}
 
     <div>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found - HikeSphere{% endblock %}
+
+{% block content %}
+<section>
+    <h1>Page Not Found</h1>
+    <p>The page you are looking for does not exist.</p>
+    <a href="{% url 'home' %}">Back to Home</a>
+</section>
+{% endblock %}
