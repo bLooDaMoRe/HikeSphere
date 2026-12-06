@@ -1,72 +1,82 @@
 {% extends "base.html" %}
 
+{% block title %}{{ trail.name }} - HikeSphere{% endblock %}
+
 {% block content %}
     <h1>{{ trail.name }}</h1>
 
-    <p><strong>Description:</strong> {{ trail.description }}</p>
-    <p><strong>Location:</strong> {{ trail.location }}</p>
-    <p><strong>Distance:</strong> {{ trail.distance }} km</p>
-
-    {% if trail.duration is not None %}
-        <p><strong>Duration:</strong> {{ trail.duration }} minutes</p>
+    {% if trail.description %}
+        <p>{{ trail.description }}</p>
     {% endif %}
 
-    <p><strong>Difficulty:</strong> {{ trail.get_difficulty_display }}</p>
+    <ul>
+        <li><strong>Location:</strong> {{ trail.location }}</li>
+        <li><strong>Distance:</strong> {{ trail.distance }} km</li>
+        {% if trail.duration is not None %}
+            <li><strong>Duration:</strong> {{ trail.duration }} min</li>
+        {% endif %}
+        <li><strong>Difficulty:</strong> {{ trail.get_difficulty_display }}</li>
+    </ul>
 
-    {% with categories=trail.categories.all %}
-        <div>
-            <strong>Categories:</strong>
-            {% if categories %}
-                <ul>
-                    {% for category in categories %}
-                        <li>{{ category }}</li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <span>None</span>
-            {% endif %}
-        </div>
-    {% endwith %}
+    <p>
+        <strong>Categories:</strong>
+        {% if trail.categories.all %}
+            {% for category in trail.categories.all %}
+                {{ category.name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        {% else %}
+            None
+        {% endif %}
+    </p>
 
-    {% with features=trail.features.all %}
-        <div>
-            <strong>Features:</strong>
-            {% if features %}
-                <ul>
-                    {% for feature in features %}
-                        <li>{{ feature }}</li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <span>None</span>
-            {% endif %}
-        </div>
-    {% endwith %}
+    <p>
+        <strong>Features:</strong>
+        {% if trail.features.all %}
+            {% for feature in trail.features.all %}
+                {{ feature.name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        {% else %}
+            None
+        {% endif %}
+    </p>
 
     {% if user.is_authenticated %}
-        {% if is_favorite %}
-            <form method="post" action="{% url 'favorites:delete' favorite_id %}">
-                {% csrf_token %}
-                <button type="submit">Remove from Favorites</button>
-            </form>
-        {% else %}
-            <form method="post" action="{% url 'favorites:add' %}">
-                {% csrf_token %}
-                <input type="hidden" name="trail" value="{{ trail.pk }}">
-                <button type="submit">Add to Favorites</button>
-            </form>
-        {% endif %}
+        <div>
+            {% if is_favorite and favorite_id %}
+                <form method="post" action="{% url 'favorites:delete' favorite_id %}">
+                    {% csrf_token %}
+                    <button type="submit">Remove from Favorites</button>
+                </form>
+            {% else %}
+                <form method="post" action="{% url 'favorites:add' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="trail" value="{{ trail.pk }}">
+                    <button type="submit">Add to Favorites</button>
+                </form>
+            {% endif %}
+        </div>
     {% endif %}
 
-    <div>
-        {% if perms.trails.change_trail %}
-            <a href="{% url 'trails:update' trail.pk %}">Edit</a>
-        {% endif %}
+    {% if perms.trails.change_trail or perms.trails.delete_trail %}
+        <div>
+            {% if perms.trails.change_trail %}
+                <a href="{% url 'trails:update' trail.pk %}">Edit Trail</a>
+            {% endif %}
+            {% if perms.trails.delete_trail %}
+                <a href="{% url 'trails:delete' trail.pk %}">Delete Trail</a>
+            {% endif %}
+        </div>
+    {% endif %}
 
-        {% if perms.trails.delete_trail %}
-            <a href="{% url 'trails:delete' trail.pk %}">Delete</a>
-        {% endif %}
-    </div>
+    <p>
+        <a href="{% url 'reviews:list' trail.pk %}">View Reviews</a>
+    </p>
+
+    {% if user.is_authenticated %}
+        <p>
+            <a href="{% url 'reviews:add' trail.pk %}">Write a Review</a>
+        </p>
+    {% endif %}
 
     <p><a href="{% url 'trails:list' %}">Back to trails</a></p>
 {% endblock %}

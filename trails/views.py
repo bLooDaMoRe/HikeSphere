@@ -9,6 +9,7 @@ from django.views.generic import (
 )
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
+
 from favorites.models import Favorite
 from .forms import TrailForm
 from .models import Trail
@@ -52,6 +53,10 @@ class TrailCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     permission_required = "trails.add_trail"
     success_url = reverse_lazy("trails:list")
 
+    def form_valid(self, form):
+        form.instance.created_by = self.request.user
+        return super().form_valid(form)
+
 
 class TrailUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = Trail
@@ -61,6 +66,12 @@ class TrailUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     permission_required = "trails.change_trail"
     success_url = reverse_lazy("trails:list")
 
+    def get_queryset(self):
+        queryset = Trail.objects.all()
+        if self.request.user.groups.filter(name="Trail Managers").exists():
+            return queryset
+        return queryset.filter(created_by=self.request.user)
+
 
 class TrailDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = Trail
@@ -68,6 +79,12 @@ class TrailDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     context_object_name = "trail"
     permission_required = "trails.delete_trail"
     success_url = reverse_lazy("trails:list")
+
+    def get_queryset(self):
+        queryset = Trail.objects.all()
+        if self.request.user.groups.filter(name="Trail Managers").exists():
+            return queryset
+        return queryset.filter(created_by=self.request.user)
 
 
 class TrailListAPIView(generics.ListAPIView):

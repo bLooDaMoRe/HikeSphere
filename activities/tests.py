@@ -1,10 +1,10 @@
 from datetime import timedelta
 
+from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
-from django.contrib.auth.models import Permission
-from django.contrib.contenttypes.models import ContentType
 
 from accounts.models import User
 from locations.models import Location
@@ -47,6 +47,14 @@ class ActivityTests(TestCase):
             start_date=timezone.now() + timedelta(days=10),
             max_participants=5,
         )
+
+    def _grant_activity_permissions(self, user, codenames):
+        content_type = ContentType.objects.get_for_model(Activity)
+        permissions = Permission.objects.filter(
+            content_type=content_type,
+            codename__in=codenames,
+        )
+        user.user_permissions.add(*permissions)
 
     def test_activity_list_returns_200(self):
         response = self.client.get(reverse("activities:list"))
@@ -259,3 +267,33 @@ class ActivityTests(TestCase):
             participation.status,
             Participation.Status.PENDING,
         )
+
+    def test_non_organizer_cannot_update_activity(self):
+        self._grant_activity_permissions(self.hiker, ["change_activity"])
+        self.client.force_login(self.hiker)
+
+        url = reverse("activities:update", kwargs={"pk": self.activity.pk})
+        response = self.client.post(
+            url,
+            data={
+                "title": "Hacked Title",
+                "description": self.activity.description,
+                "trail": self.trail.pk,
+                "start_date": (timezone.now() + timedelta(days=5)).isoformat(),
+                "max_participants": 3,
+            },
+        )
+
+        self.activity.refresh_from_db()
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.activity.title, "Rila Hiking")
+
+    def test_non_organizer_cannot_delete_activity(self):
+        self._grant_activity_permissions(self.hiker, ["delete_activity"])
+        self.client.force_login(self.hiker)
+
+        url = reverse("activities:delete", kwargs={"pk": self.activity.pk})
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Activity.objects.filter(pk=self.activity.pk).exists())

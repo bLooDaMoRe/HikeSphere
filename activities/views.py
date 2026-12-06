@@ -96,6 +96,9 @@ class ActivityUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView
     template_name = "activities/activity_form.html"
     permission_required = "activities.change_activity"
 
+    def get_queryset(self):
+        return Activity.objects.filter(organizer=self.request.user)
+
     def form_valid(self, form):
         messages.success(self.request, "Activity updated successfully.")
         return super().form_valid(form)
@@ -109,6 +112,9 @@ class ActivityDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
     template_name = "activities/activity_confirm_delete.html"
     permission_required = "activities.delete_activity"
     success_url = reverse_lazy("activities:list")
+
+    def get_queryset(self):
+        return Activity.objects.filter(organizer=self.request.user)
 
     def form_valid(self, form):
         messages.success(self.request, "Activity deleted successfully.")

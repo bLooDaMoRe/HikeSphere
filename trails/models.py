@@ -1,4 +1,6 @@
 from django.db import models
+
+from accounts.models import User
 from locations.models import Location
 
 
@@ -14,6 +16,13 @@ class Trail(models.Model):
         Location,
         on_delete=models.CASCADE,
         related_name="trails",
+    )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_trails",
     )
     distance = models.DecimalField(max_digits=7, decimal_places=2)
     duration = models.PositiveIntegerField(null=True, blank=True)
