@@ -1,3 +1,4 @@
+
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
@@ -18,11 +19,12 @@ class NotificationTests(TestCase):
             password="password123",
         )
         self.other_user = User.objects.create_user(
-            username="bob",
+            username="bobi",
             password="password123",
         )
 
         now = timezone.now()
+
         self.older_unread = Notification.objects.create(
             recipient=self.user,
             message="Older unread notification.",
@@ -74,6 +76,7 @@ class NotificationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         notifications = list(response.context["notifications"])
+
         self.assertEqual(
             notifications,
             [self.newest_unread, self.newer_read, self.older_unread],
@@ -85,7 +88,7 @@ class NotificationTests(TestCase):
 
     def test_notification_list_empty_state(self):
         empty_user = User.objects.create_user(
-            username="charlie",
+            username="gosho",
             password="password123",
         )
         self.client.force_login(empty_user)
@@ -94,11 +97,14 @@ class NotificationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context["notifications"]), [])
-        self.assertContains(response, "You have no notifications.")
+        self.assertContains(response, "You don't have any notifications yet.")
 
     def test_mark_read_post_marks_own_notification_as_read(self):
         self.client.force_login(self.user)
-        url = reverse("notifications:mark-read", kwargs={"pk": self.older_unread.pk})
+        url = reverse(
+            "notifications:mark-read",
+            kwargs={"pk": self.older_unread.pk},
+        )
 
         response = self.client.post(url)
 
@@ -108,7 +114,10 @@ class NotificationTests(TestCase):
 
     def test_mark_read_rejects_get_request(self):
         self.client.force_login(self.user)
-        url = reverse("notifications:mark-read", kwargs={"pk": self.older_unread.pk})
+        url = reverse(
+            "notifications:mark-read",
+            kwargs={"pk": self.older_unread.pk},
+        )
 
         response = self.client.get(url)
 
@@ -118,7 +127,10 @@ class NotificationTests(TestCase):
 
     def test_user_cannot_mark_another_users_notification_as_read(self):
         self.client.force_login(self.user)
-        url = reverse("notifications:mark-read", kwargs={"pk": self.other_notification.pk})
+        url = reverse(
+            "notifications:mark-read",
+            kwargs={"pk": self.other_notification.pk},
+        )
 
         response = self.client.post(url)
 
@@ -128,16 +140,34 @@ class NotificationTests(TestCase):
 
     def test_context_processor_unread_count_for_authenticated_and_anonymous_users(self):
         anon_response = self.client.get(reverse("trails:list"))
-        self.assertEqual(anon_response.context["unread_notifications_count"], 0)
+        self.assertEqual(
+            anon_response.context["unread_notifications_count"],
+            0,
+        )
 
         self.client.force_login(self.user)
+
         response = self.client.get(reverse("notifications:list"))
-        self.assertEqual(response.context["unread_notifications_count"], 2)
-        self.assertContains(response, "Notifications (2)")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["unread_notifications_count"],
+            2,
+        )
+        self.assertContains(response, 'class="notification-badge"')
 
         self.client.post(
-            reverse("notifications:mark-read", kwargs={"pk": self.older_unread.pk})
+            reverse(
+                "notifications:mark-read",
+                kwargs={"pk": self.older_unread.pk},
+            )
         )
+
         updated_response = self.client.get(reverse("notifications:list"))
-        self.assertEqual(updated_response.context["unread_notifications_count"], 1)
-        self.assertContains(updated_response, "Notifications (1)")
+
+        self.assertEqual(updated_response.status_code, 200)
+        self.assertEqual(
+            updated_response.context["unread_notifications_count"],
+            1,
+        )
+        self.assertContains(updated_response, 'class="notification-badge"')

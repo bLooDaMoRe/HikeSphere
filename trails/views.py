@@ -92,6 +92,8 @@ class TrailUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
 
     def get_queryset(self):
         queryset = Trail.objects.all()
+        if self.request.user.is_superuser:
+            return queryset
         if self.request.user.groups.filter(name="Trail Managers").exists():
             return queryset
         return queryset.filter(created_by=self.request.user)
@@ -106,6 +108,8 @@ class TrailDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
 
     def get_queryset(self):
         queryset = Trail.objects.all()
+        if self.request.user.is_superuser:
+            return queryset
         if self.request.user.groups.filter(name="Trail Managers").exists():
             return queryset
         return queryset.filter(created_by=self.request.user)

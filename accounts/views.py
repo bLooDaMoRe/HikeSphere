@@ -1,13 +1,14 @@
+from datetime import date, timedelta
+
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from django.db import transaction
 from django.shortcuts import redirect, render
-from .forms import RegisterForm, UserUpdateForm, ProfileUpdateForm
-from .models import Profile
-from django.contrib.auth import get_user_model
 from django.urls import reverse
-from datetime import date, timedelta
-from accounts.forms import UserUpdateForm
+
+from .forms import ProfileUpdateForm, RegisterForm, UserUpdateForm
+from .models import Profile
 
 
 def register(request):

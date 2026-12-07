@@ -1,39 +1,70 @@
+
 {% extends "base.html" %}
 
-{% block title %}Create an Account - HikeSphere{% endblock %}
+{% block title %}Create an Account HikeSphere{% endblock %}
 
 {% block content %}
-    <h1>Create an Account</h1>
 
-    <form method="post">
-        {% csrf_token %}
+<div class="auth-page">
+
+    <div class="auth-card register-card">
+
+        <div class="auth-icon">🌿</div>
+
+        <span class="eyebrow">JOIN THE COMMUNITY</span>
+        <h1>Create an Account</h1>
+
+        <p class="auth-description">
+            Join HikeSphere and start discovering new hiking trails and outdoor adventures.
+        </p>
 
         {% if form.non_field_errors %}
-            <div>
+            <div class="auth-error">
                 {{ form.non_field_errors }}
             </div>
         {% endif %}
 
-        {% for field in form %}
-            <div>
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
+        <form method="post" class="auth-form">
+            {% csrf_token %}
 
-                {% if field.help_text %}
-                    <small>{{ field.help_text }}</small>
-                {% endif %}
+            {% for field in form %}
+                <div class="auth-field">
 
-                {% if field.errors %}
-                    <div>{{ field.errors }}</div>
-                {% endif %}
-            </div>
-        {% endfor %}
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
 
-        <button type="submit">Create Account</button>
-    </form>
+                    {{ field }}
 
-    <p>
-        Already have an account?
-        <a href="{% url 'login' %}">Log in</a>
-    </p>
+                    {% if field.help_text %}
+                        <small class="profile-help">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div class="profile-errors">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="button auth-submit">
+                Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>
+                Already have an account?
+                <a href="{% url 'login' %}">Log in</a>
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
 {% endblock %}

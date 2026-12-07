@@ -1,22 +1,99 @@
 {% extends "base.html" %}
 
+{% block title %}Hiking Locations | HikeSphere{% endblock %}
+
 {% block content %}
-    <h1>Hiking Locations</h1>
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">DISCOVER NEW PLACES</span>
+        <h1>Explore Hiking Locations</h1>
+        <p class="page-intro">
+            Discover beautiful destinations and find the perfect place for your next outdoor adventure.
+        </p>
+    </div>
 
     {% if perms.locations.add_location %}
-        <p><a href="{% url 'locations:create' %}">Add location</a></p>
+        <a href="{% url 'locations:create' %}" class="button">
+            + Add Location
+        </a>
     {% endif %}
+</section>
+
+<div class="location-count">
+    {{ locations|length }} location{{ locations|length|pluralize }}
+</div>
+
+<section class="location-section">
 
     {% if locations %}
-        <ul>
+        <div class="location-grid">
+
             {% for location in locations %}
-                <li>
-                    <a href="{% url 'locations:detail' location.pk %}">{{ location.name }}</a>
-                    — {{ location.country }}, {{ location.region }}
-                </li>
+                <article class="location-card">
+
+                    <div class="location-card-icon">
+                        🏔️
+                    </div>
+
+                    <div class="location-card-content">
+                        <h3>{{ location.name }}</h3>
+
+                        <p class="location-country">
+                            🌍 {{ location.country }}
+                        </p>
+
+                        <p class="location-region">
+                            Region: {{ location.region }}
+                        </p>
+                    </div>
+
+                    <div class="location-card-footer">
+                        <a href="{% url 'locations:detail' location.pk %}"
+                           class="button">
+                            View Location →
+                        </a>
+                    </div>
+
+                    {% if perms.locations.change_location or perms.locations.delete_location %}
+                        <div class="location-management">
+
+                            {% if perms.locations.change_location %}
+                                <a href="{% url 'locations:update' location.pk %}"
+                                   class="button button-secondary">
+                                    Edit
+                                </a>
+                            {% endif %}
+
+                            {% if perms.locations.delete_location %}
+                                <a href="{% url 'locations:delete' location.pk %}"
+                                   class="button button-danger">
+                                    Delete
+                                </a>
+                            {% endif %}
+
+                        </div>
+                    {% endif %}
+
+                </article>
             {% endfor %}
-        </ul>
+
+        </div>
+
     {% else %}
-        <p>No locations have been added yet.</p>
+        <div class="empty-state">
+            <div class="empty-icon">🏔️</div>
+            <h2>No locations available</h2>
+            <p>There are no hiking locations yet.</p>
+
+            {% if perms.locations.add_location %}
+                <a href="{% url 'locations:create' %}" class="button">
+                    Add First Location
+                </a>
+            {% endif %}
+        </div>
     {% endif %}
+
+</section>
+
 {% endblock %}

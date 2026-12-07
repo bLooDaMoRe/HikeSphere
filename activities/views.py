@@ -7,7 +7,7 @@ from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView, View
 
-from notifications.models import Notification
+from notifications.tasks import create_notification
 
 from .forms import ActivityForm
 from .models import Activity, Participation
@@ -126,39 +126,70 @@ class ActivityDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
 class JoinActivityView(LoginRequiredMixin, View):
     def post(self, request, pk):
         with transaction.atomic():
-            activity = get_object_or_404(Activity.objects.select_for_update(), pk=pk)
-            detail_url = reverse("activities:detail", kwargs={"pk": activity.pk})
+            activity = get_object_or_404(
+                Activity.objects.select_for_update(),
+                pk=pk,
+            )
+            detail_url = reverse(
+                "activities:detail",
+                kwargs={"pk": activity.pk},
+            )
 
             if activity.organizer == request.user:
-                messages.warning(request, "You are the organizer of this activity.")
+                messages.warning(
+                    request,
+                    "You are the organizer of this activity.",
+                )
                 return redirect(detail_url)
 
             existing = Participation.objects.filter(
                 activity=activity,
                 user=request.user,
-                status__in=[Participation.Status.PENDING, Participation.Status.CONFIRMED],
-            ).exists()
-            if existing:
-                messages.info(request, "You already have a request or participation for this activity.")
+            ).first()
+
+            if existing and existing.status in [
+                Participation.Status.PENDING,
+                Participation.Status.CONFIRMED,
+            ]:
+                messages.info(
+                    request,
+                    "You already have a request or participation for this activity.",
+                )
                 return redirect(detail_url)
 
             confirmed_count = activity.participations.filter(
                 status=Participation.Status.CONFIRMED
             ).count()
+
             if confirmed_count >= activity.max_participants:
-                messages.error(request, "There are no available spots left for this activity.")
+                messages.error(
+                    request,
+                    "There are no available spots left for this activity.",
+                )
                 return redirect(detail_url)
 
-            Participation.objects.create(
-                activity=activity,
-                user=request.user,
-                status=Participation.Status.PENDING,
+            if existing:
+                existing.status = Participation.Status.PENDING
+                existing.save(update_fields=["status"])
+            else:
+                Participation.objects.create(
+                    activity=activity,
+                    user=request.user,
+                    status=Participation.Status.PENDING,
+                )
+
+            organizer_id = activity.organizer.pk
+            message = f"New participation request for {activity.title}."
+
+            transaction.on_commit(
+                lambda: create_notification.delay(organizer_id, message)
             )
-            Notification.objects.create(
-                recipient=activity.organizer,
-                message=f"New participation request for {activity.title}.",
+
+            messages.success(
+                request,
+                "Your participation request has been sent.",
             )
-            messages.success(request, "Your participation request has been sent.")
+
             return redirect(detail_url)
 
 
@@ -190,9 +221,10 @@ class ApproveParticipationView(LoginRequiredMixin, View):
 
             participation.status = Participation.Status.CONFIRMED
             participation.save(update_fields=["status"])
-            Notification.objects.create(
-                recipient=participation.user,
-                message=f"Your participation in {activity.title} has been approved.",
+            recipient_id = participation.user.pk
+            message = f"Your participation in {activity.title} has been approved."
+            transaction.on_commit(
+                lambda: create_notification.delay(recipient_id, message)
             )
             messages.success(
                 request,

@@ -1,25 +1,100 @@
 {% extends "base.html" %}
 
+{% block title %}{{ location.name }} HikeSphere{% endblock %}
+
 {% block content %}
-    <h1>{{ location.name }}</h1>
 
-    <p><strong>Country:</strong> {{ location.country }}</p>
-    <p><strong>Region:</strong> {{ location.region }}</p>
-    <p><strong>Description:</strong> {{ location.description }}</p>
+<a href="{% url 'locations:list' %}" class="button button-secondary">
+    ← Back to Locations
+</a>
 
-    {% if location.latitude is not None and location.longitude is not None %}
-        <p><strong>Coordinates:</strong> {{ location.latitude }}, {{ location.longitude }}</p>
+<section class="page-heading location-detail-heading">
+    <div>
+        <span class="eyebrow">EXPLORE THE AREA</span>
+        <h1>{{ location.name }}</h1>
+        <p class="page-intro">
+            Discover hiking opportunities in {{ location.name }}.
+        </p>
+    </div>
+</section>
+
+<div class="detail-page">
+
+    <section class="detail-info-card full-width-info">
+        <h2>Location Information</h2>
+
+        <div class="detail-info-grid">
+
+            <div class="info-item">
+                <span class="info-label">Country</span>
+                <strong>{{ location.country }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Region</span>
+                <strong>
+                    {{ location.region|default:"Not specified" }}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Latitude</span>
+                <strong>
+                    {{ location.latitude|default:"Not available" }}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Longitude</span>
+                <strong>
+                    {{ location.longitude|default:"Not available" }}
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="location-description">
+            <h3>Description</h3>
+
+            {% if location.description %}
+                <p>{{ location.description }}</p>
+            {% else %}
+                <p class="muted-text">No description available.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if perms.locations.change_location or perms.locations.delete_location %}
+        <section class="detail-action-card">
+            <h2>Manage Location</h2>
+            <p>Manage the information associated with this location.</p>
+
+            <div class="detail-buttons">
+
+                {% if perms.locations.change_location %}
+                    <a href="{% url 'locations:update' location.pk %}"
+                       class="button">
+                        Edit Location
+                    </a>
+                {% endif %}
+
+                {% if perms.locations.delete_location %}
+                    <a href="{% url 'locations:delete' location.pk %}"
+                       class="button button-danger">
+                        Delete Location
+                    </a>
+                {% endif %}
+
+            </div>
+        </section>
     {% endif %}
 
-    <div>
-        {% if perms.locations.change_location %}
-            <a href="{% url 'locations:update' location.pk %}">Edit</a>
-        {% endif %}
+</div>
 
-        {% if perms.locations.delete_location %}
-            <a href="{% url 'locations:delete' location.pk %}">Delete</a>
-        {% endif %}
-    </div>
+<div class="detail-bottom">
+    <a href="{% url 'locations:list' %}" class="button button-secondary">
+        ← Back to Locations
+    </a>
+</div>
 
-    <p><a href="{% url 'locations:list' %}">Back to locations</a></p>
 {% endblock %}

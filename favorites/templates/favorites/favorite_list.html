@@ -1,20 +1,96 @@
 {% extends "base.html" %}
 
-{% block content %}
-  <h1>My Favorite Trails</h1>
+{% block title %}My Favorite Trails HikeSphere{% endblock %}
 
-  {% if favorites %}
-    <ul>
-      {% for favorite in favorites %}
-        <li>
-          <a href="{% url 'trails:detail' favorite.trail.pk %}">
-            {{ favorite.trail.name }}
-          </a>
-          <a href="{% url 'favorites:delete' favorite.pk %}">Remove from Favorites</a>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>You have no favorite trails yet.</p>
-  {% endif %}
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">YOUR PERSONAL COLLECTION</span>
+        <h1>My Favorite Trails</h1>
+        <p class="page-intro">
+            All your saved hiking trails in one place. Find your next adventure!
+        </p>
+    </div>
+
+    <a href="{% url 'trails:list' %}" class="button button-secondary">
+        Explore Trails
+    </a>
+</section>
+
+<div class="favorite-count">
+    {{ favorites|length }} favorite trail{{ favorites|length|pluralize }}
+</div>
+
+<section class="favorite-section">
+
+    {% if favorites %}
+        <div class="favorite-grid">
+
+            {% for favorite in favorites %}
+                <article class="favorite-card">
+
+                    <div class="favorite-icon">
+                        ♥
+                    </div>
+
+                    <div class="favorite-content">
+                        <h3>{{ favorite.trail.name }}</h3>
+
+                        <p class="favorite-location">
+                            📍 {{ favorite.trail.location }}
+                        </p>
+
+                        <div class="favorite-details">
+                            <span>
+                                📏 {{ favorite.trail.distance }} km
+                            </span>
+
+                            <span>
+                                🥾 {{ favorite.trail.get_difficulty_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="favorite-actions">
+
+                        <a href="{% url 'trails:detail' favorite.trail.pk %}"
+                           class="button">
+                            View Trail →
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'favorites:delete' favorite.pk %}"
+                              class="favorite-remove-form">
+                            {% csrf_token %}
+                            <button type="submit" class="button button-danger">
+                                ♥ Remove from Favorites
+                            </button>
+                        </form>
+
+                    </div>
+
+                </article>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">♡</div>
+            <h2>No favorite trails yet</h2>
+
+            <p>
+                You haven't saved any hiking trails. Explore our collection
+                and add your favorite destinations!
+            </p>
+
+            <a href="{% url 'trails:list' %}" class="button">
+                Explore Hiking Trails
+            </a>
+        </div>
+    {% endif %}
+
+</section>
+
 {% endblock %}

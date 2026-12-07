@@ -1,18 +1,63 @@
 {% extends "base.html" %}
 
-{% block title %}Log in - HikeSphere{% endblock %}
+{% block title %}Log In HikeSphere{% endblock %}
 
 {% block content %}
-    <h1>Log in to HikeSphere</h1>
 
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Log in</button>
-    </form>
+<div class="auth-page">
 
-    <p>
-        Don't have an account?
-        <a href="{% url 'register' %}">Register</a>
-    </p>
+    <div class="auth-card">
+
+        <div class="auth-icon">🥾</div>
+
+        <span class="eyebrow">WELCOME BACK</span>
+        <h1>Log in to HikeSphere</h1>
+
+        <p class="auth-description">
+            Sign in to manage your profile and continue exploring hiking trails.
+        </p>
+
+        {% if form.errors %}
+            <div class="auth-error">
+                Your username or password is incorrect. Please try again.
+            </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="auth-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div class="profile-errors">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <button type="submit" class="button auth-submit">
+                Log In
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>
+                Don't have an account?
+                <a href="{% url 'register' %}">Create an account</a>
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
 {% endblock %}

@@ -1,56 +1,129 @@
+
 {% extends "base.html" %}
 {% load trail_filters %}
 
+{% block title %}Hiking Trails HikeSphere{% endblock %}
+
 {% block content %}
-    <h1>Hiking Trails</h1>
-    <p>{% trail_count_label trails|length %}</p>
 
-    <form method="get">
-        <label for="difficulty">Difficulty:</label>
-        <select name="difficulty" id="difficulty">
-            <option value="" {% if not request.GET.difficulty %}selected{% endif %}>All difficulties</option>
-            <option value="easy" {% if request.GET.difficulty == "easy" %}selected{% endif %}>Easy</option>
-            <option value="moderate" {% if request.GET.difficulty == "moderate" %}selected{% endif %}>Moderate</option>
-            <option value="hard" {% if request.GET.difficulty == "hard" %}selected{% endif %}>Hard</option>
-        </select>
-
-        <label for="location">Location:</label>
-        <select name="location" id="location">
-            <option value="" {% if not request.GET.location %}selected{% endif %}>All locations</option>
-            {% for location in locations %}
-                <option value="{{ location.pk }}"
-                    {% if request.GET.location == location.pk|stringformat:"s" %}selected{% endif %}>
-                    {{ location.name }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <label for="sort">Sort by:</label>
-        <select name="sort" id="sort">
-            <option value="name" {% if not request.GET.sort or request.GET.sort == "name" %}selected{% endif %}>Name (A-Z)</option>
-            <option value="-name" {% if request.GET.sort == "-name" %}selected{% endif %}>Name (Z-A)</option>
-            <option value="distance" {% if request.GET.sort == "distance" %}selected{% endif %}>Distance (Shortest first)</option>
-            <option value="-distance" {% if request.GET.sort == "-distance" %}selected{% endif %}>Distance (Longest first)</option>
-        </select>
-
-        <button type="submit">Apply Filters</button>
-        <a href="{% url 'trails:list' %}">Reset</a>
-    </form>
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">EXPLORE THE OUTDOORS</span>
+        <h1>Discover Hiking Trails</h1>
+        <p class="page-intro">
+            Find your next adventure and explore beautiful hiking destinations.
+        </p>
+    </div>
 
     {% if perms.trails.add_trail %}
-        <p><a href="{% url 'trails:create' %}">Add Trail</a></p>
+        <a href="{% url 'trails:create' %}" class="button">
+            + Add Trail
+        </a>
     {% endif %}
+</section>
+
+<div class="trail-count">
+    {% trail_count_label trails|length %}
+</div>
+
+<section class="filter-panel">
+    <h2>Find your trail</h2>
+
+    <form method="get" class="filter-form">
+
+        <div>
+            <label for="difficulty">Difficulty</label>
+            <select name="difficulty" id="difficulty">
+                <option value="" {% if not request.GET.difficulty %}selected{% endif %}>All difficulties</option>
+                <option value="easy" {% if request.GET.difficulty == "easy" %}selected{% endif %}>Easy</option>
+                <option value="moderate" {% if request.GET.difficulty == "moderate" %}selected{% endif %}>Moderate</option>
+                <option value="hard" {% if request.GET.difficulty == "hard" %}selected{% endif %}>Hard</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="location">Location</label>
+            <select name="location" id="location">
+                <option value="">All locations</option>
+                {% for location in locations %}
+                    <option value="{{ location.pk }}"
+                        {% if request.GET.location == location.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ location.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="sort">Sort by</label>
+            <select name="sort" id="sort">
+                <option value="name" {% if not request.GET.sort or request.GET.sort == "name" %}selected{% endif %}>Name (A-Z)</option>
+                <option value="-name" {% if request.GET.sort == "-name" %}selected{% endif %}>Name (Z-A)</option>
+                <option value="distance" {% if request.GET.sort == "distance" %}selected{% endif %}>Shortest distance</option>
+                <option value="-distance" {% if request.GET.sort == "-distance" %}selected{% endif %}>Longest distance</option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="button">Apply Filters</button>
+            <a href="{% url 'trails:list' %}" class="button button-secondary">Reset</a>
+        </div>
+
+    </form>
+</section>
+
+<section class="trail-section">
 
     {% if trails %}
-        <ul>
+        <div class="trail-grid">
+
             {% for trail in trails %}
-                <li>
-                    <a href="{% url 'trails:detail' trail.pk %}">{{ trail.name }}</a>
-                    — {{ trail.location }} | {{ trail.distance }} km | {{ trail.difficulty|difficulty_label }}
-                </li>
+                <article class="trail-card">
+
+                    <div class="trail-card-top">
+                        <span class="difficulty-badge difficulty-{{ trail.difficulty }}">
+                            {{ trail.difficulty|difficulty_label }}
+                        </span>
+                        <span class="trail-distance">
+                            {{ trail.distance }} km
+                        </span>
+                    </div>
+
+                    <h3>{{ trail.name }}</h3>
+
+                    <p class="trail-location">
+                        <span>📍</span> {{ trail.location }}
+                    </p>
+
+                    {% if trail.description %}
+                        <p class="trail-description">
+                            {{ trail.description|truncatewords:20 }}
+                        </p>
+                    {% endif %}
+
+                    <div class="trail-card-footer">
+                        <a href="{% url 'trails:detail' trail.pk %}"
+                           class="button">
+                            View Trail →
+                        </a>
+                    </div>
+
+                </article>
             {% endfor %}
-        </ul>
+
+        </div>
+
     {% else %}
-        <p>No trails have been added yet.</p>
+        <div class="empty-state">
+            <div class="empty-icon">🏔️</div>
+            <h2>No trails found</h2>
+            <p>Try changing your filters or explore all available trails.</p>
+            <a href="{% url 'trails:list' %}" class="button">
+                Show All Trails
+            </a>
+        </div>
     {% endif %}
+
+</section>
+
 {% endblock %}

@@ -1,54 +1,116 @@
 {% extends "base.html" %}
 
-{% block title %}My Profile - HikeSphere{% endblock %}
+{% block title %}My Profile HikeSphere{% endblock %}
 
 {% block content %}
-    <h1>My Profile</h1>
 
-    {% if profile.profile_picture %}
-        <img src="{{ profile.profile_picture.url }}"
-             alt="{{ profile.user.username }}'s profile picture">
-    {% endif %}
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">YOUR HIKESPHERE ACCOUNT</span>
+        <h1>My Profile</h1>
+        <p class="page-intro">
+            Manage your personal information and hiking preferences.
+        </p>
+    </div>
+</section>
 
-    <h2>Personal Information</h2>
+<div class="profile-page">
 
-    <form method="post" enctype="multipart/form-data">
+    <section class="profile-header-card">
+
+        <div class="profile-picture-wrapper">
+            {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}"
+                     alt="{{ profile.user.username }}'s profile picture"
+                     class="profile-picture">
+            {% else %}
+                <div class="profile-picture-placeholder">
+                    {{ profile.user.username|first|upper }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="profile-header-info">
+            <h2>{{ profile.user.username }}</h2>
+
+            {% if profile.location %}
+                <p>📍 {{ profile.location }}</p>
+            {% else %}
+                <p>Hiker at HikeSphere</p>
+            {% endif %}
+
+            <span class="profile-member-label">HIKESPHERE MEMBER</span>
+        </div>
+
+    </section>
+
+    <form method="post" enctype="multipart/form-data" class="profile-form">
         {% csrf_token %}
 
-        <h3>Account Details</h3>
-
-        {% for field in user_form %}
-            <div>
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-
-                {% if field.help_text %}
-                    <small>{{ field.help_text }}</small>
-                {% endif %}
-
-                {% if field.errors %}
-                    <div>{{ field.errors }}</div>
-                {% endif %}
+        <section class="profile-form-section">
+            <div class="profile-section-heading">
+                <span class="profile-section-icon">👤</span>
+                <div>
+                    <h2>Account Details</h2>
+                    <p>Update your personal account information.</p>
+                </div>
             </div>
-        {% endfor %}
 
-        <h3>Profile Details</h3>
+            {% for field in user_form %}
+                <div class="profile-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
 
-        {% for field in profile_form %}
-            <div>
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
+                    {{ field }}
 
-                {% if field.help_text %}
-                    <small>{{ field.help_text }}</small>
-                {% endif %}
+                    {% if field.help_text %}
+                        <small class="profile-help">{{ field.help_text }}</small>
+                    {% endif %}
 
-                {% if field.errors %}
-                    <div>{{ field.errors }}</div>
-                {% endif %}
+                    {% if field.errors %}
+                        <div class="profile-errors">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </section>
+
+        <section class="profile-form-section">
+            <div class="profile-section-heading">
+                <span class="profile-section-icon">🥾</span>
+                <div>
+                    <h2>Profile Details</h2>
+                    <p>Tell other hikers a little about yourself.</p>
+                </div>
             </div>
-        {% endfor %}
 
-        <button type="submit">Save Changes</button>
+            {% for field in profile_form %}
+                <div class="profile-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="profile-help">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div class="profile-errors">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </section>
+
+        <div class="profile-form-footer">
+            <button type="submit" class="button">
+                Save Changes
+            </button>
+        </div>
+
     </form>
+
+</div>
+
 {% endblock %}

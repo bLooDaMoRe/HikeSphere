@@ -1,41 +1,116 @@
 {% extends "base.html" %}
 
+{% block title %}Trail Reviews HikeSphere{% endblock %}
+
 {% block content %}
-  <h1>Reviews for {{ trail.name }}</h1>
 
-  {% if user.is_authenticated %}
-    <p>
-      <a href="{% url 'reviews:add' trail.pk %}">Add Review</a>
-    </p>
-  {% endif %}
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">HIKER EXPERIENCES</span>
+        <h1>Reviews for {{ trail.name }}</h1>
+        <p class="page-intro">
+            Read what other hikers think about this trail and share your experience.
+        </p>
+    </div>
 
-  {% if reviews %}
-    <ul>
-      {% for review in reviews %}
-        <li>
-          <p><strong>Author:</strong> {{ review.user }}</p>
-          <p><strong>Rating:</strong> {{ review.rating }} / 5</p>
-          {% if review.comment %}
-            <p><strong>Comment:</strong> {{ review.comment }}</p>
-          {% else %}
-            <p><strong>Comment:</strong> No comment provided.</p>
-          {% endif %}
-          <p><strong>Published:</strong> {{ review.created_at|date:"Y-m-d H:i" }}</p>
+    <a href="{% url 'trails:detail' trail.pk %}"
+       class="button button-secondary">
+        Back to Trail
+    </a>
+</section>
 
-          {% if user.is_authenticated and review.user == user %}
+<div class="review-summary">
+    <div>
+        <span class="review-summary-label">Total Reviews</span>
+        <strong>{{ reviews|length }}</strong>
+    </div>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'reviews:add' trail.pk %}" class="button">
+            + Write a Review
+        </a>
+    {% endif %}
+</div>
+
+<section class="review-section">
+
+    {% if reviews %}
+        <div class="review-grid">
+
+            {% for review in reviews %}
+                <article class="review-card">
+
+                    <div class="review-card-header">
+                        <div class="review-avatar">
+                            {{ review.user.username|first|upper }}
+                        </div>
+
+                        <div class="review-author">
+                            <h3>{{ review.user.username }}</h3>
+                            <span>
+                                {{ review.created_at|date:"d.m.Y H:i" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="review-rating">
+                        {% for star in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                <span class="star-filled">★</span>
+                            {% else %}
+                                <span class="star-empty">★</span>
+                            {% endif %}
+                        {% endfor %}
+
+                        <strong>{{ review.rating }}/5</strong>
+                    </div>
+
+                    <div class="review-comment">
+                        {% if review.comment %}
+                            <p>{{ review.comment }}</p>
+                        {% else %}
+                            <p class="review-no-comment">
+                                No comment provided.
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    {% if user.is_authenticated and review.user == user %}
+                        <div class="review-actions">
+                            <a href="{% url 'reviews:update' trail.pk review.pk %}"
+                               class="button button-secondary">
+                                Edit Review
+                            </a>
+
+                            <a href="{% url 'reviews:delete' trail.pk review.pk %}"
+                               class="button button-danger">
+                                Delete Review
+                            </a>
+                        </div>
+                    {% endif %}
+
+                </article>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">★</div>
+            <h2>No reviews yet</h2>
+
             <p>
-              <a href="{% url 'reviews:update' trail.pk review.pk %}">Edit</a>
-              <a href="{% url 'reviews:delete' trail.pk review.pk %}">Delete</a>
+                Be the first hiker to share an experience about this trail!
             </p>
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>No reviews yet for this trail.</p>
-  {% endif %}
 
-  <p>
-    <a href="{% url 'trails:detail' trail.pk %}">Back to Trail</a>
-  </p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'reviews:add' trail.pk %}" class="button">
+                    Write the First Review
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</section>
+
 {% endblock %}

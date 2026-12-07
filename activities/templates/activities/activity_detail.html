@@ -1,72 +1,189 @@
 {% extends "base.html" %}
 
+{% block title %}{{ activity.title }} HikeSphere{% endblock %}
+
 {% block content %}
-    <h1>{{ activity.title }}</h1>
 
-    {% if activity.description %}
-        <p><strong>Description:</strong> {{ activity.description }}</p>
-    {% endif %}
+<div class="detail-page">
 
-    <p><strong>Trail:</strong> {{ activity.trail.name }}</p>
-    <p><strong>Organizer:</strong> {{ activity.organizer }}</p>
-    <p><strong>Date & Time:</strong> {{ activity.start_date|date:"d.m.Y H:i" }}</p>
-    <p><strong>Max Participants:</strong> {{ activity.max_participants }}</p>
-    <p><strong>Confirmed Participants:</strong> {{ confirmed_count }}</p>
-    <p><strong>Spots Left:</strong> {{ spots_left }}</p>
+    <a href="{% url 'activities:list' %}" class="button button-secondary back-link">
+        ← Back to Activities
+    </a>
+
+    <section class="detail-header">
+        <span class="eyebrow">HIKING COMMUNITY EVENT</span>
+        <h1>{{ activity.title }}</h1>
+
+        {% if activity.description %}
+            <p class="detail-description">{{ activity.description }}</p>
+        {% endif %}
+    </section>
+
+    <section class="detail-info-card">
+        <h2>Activity Information</h2>
+
+        <div class="detail-info-grid">
+
+            <div class="info-item">
+                <span class="info-label">🏔️ Hiking Trail</span>
+                <strong>{{ activity.trail.name }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">👤 Organizer</span>
+                <strong>{{ activity.organizer }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">📅 Date</span>
+                <strong>{{ activity.start_date|date:"d.m.Y" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">🕒 Start Time</span>
+                <strong>{{ activity.start_date|date:"H:i" }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">👥 Maximum Participants</span>
+                <strong>{{ activity.max_participants }}</strong>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">✅ Confirmed Participants</span>
+                <strong>{{ confirmed_count }}</strong>
+            </div>
+
+            <div class="info-item full-width-info">
+                <span class="info-label">🥾 Available Spots</span>
+                <strong>{{ spots_left }}</strong>
+
+                <div class="spots-progress">
+                    <div class="spots-progress-bar"
+                         style="width: {% widthratio confirmed_count activity.max_participants 100 %}%;">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
 
     {% if user.is_authenticated and user != activity.organizer %}
-        <div>
+        <section class="detail-action-card">
+            <h2>Your Participation</h2>
+
             {% if user_participation and user_participation.status == "pending" or user_participation and user_participation.status == "confirmed" %}
-                <p><strong>Your Status:</strong> {{ user_participation.get_status_display }}</p>
-                <form method="post" action="{% url 'activities:cancel' activity.pk %}">
+
+                <p>
+                    Your current status:
+                    <strong>{{ user_participation.get_status_display }}</strong>
+                </p>
+
+                <form method="post"
+                      action="{% url 'activities:cancel' activity.pk %}"
+                      class="detail-action-form">
                     {% csrf_token %}
-                    <button type="submit">Cancel Participation</button>
+                    <button type="submit" class="button button-danger">
+                        Cancel Participation
+                    </button>
                 </form>
+
             {% elif spots_left > 0 %}
-                <form method="post" action="{% url 'activities:join' activity.pk %}">
+
+                <p>Join this hiking adventure and meet other hikers!</p>
+
+                <form method="post"
+                      action="{% url 'activities:join' activity.pk %}"
+                      class="detail-action-form">
                     {% csrf_token %}
-                    <button type="submit">Join Activity</button>
+                    <button type="submit" class="button">
+                        + Join Activity
+                    </button>
                 </form>
+
             {% else %}
-                <p>No available spots left.</p>
+
+                <p class="no-spots-message">
+                    No available spots left for this activity.
+                </p>
+
             {% endif %}
-        </div>
+        </section>
     {% endif %}
 
     {% if user.is_authenticated and user == activity.organizer %}
-        <div>
+        <section class="detail-action-card">
             <h2>Pending Requests</h2>
+
             {% with pending_requests=activity.participations.all %}
                 {% if pending_requests %}
-                    <ul>
+                    <div class="request-list">
+
                         {% for participation in pending_requests %}
                             {% if participation.status == "pending" %}
-                                <li>
-                                    {{ participation.user }} ({{ participation.get_status_display }})
-                                    <form method="post" action="{% url 'activities:approve' activity.pk participation.pk %}" style="display:inline;">
+
+                                <div class="request-item">
+                                    <div class="request-user">
+                                        <strong>{{ participation.user }}</strong>
+                                        <span class="request-status">
+                                            {{ participation.get_status_display }}
+                                        </span>
+                                    </div>
+
+                                    <form method="post"
+                                          action="{% url 'activities:approve_participation' activity.pk participation.pk %}"
+                                          class="detail-action-form">
                                         {% csrf_token %}
-                                        <button type="submit">Approve</button>
+                                        <button type="submit" class="button">
+                                            ✓ Approve
+                                        </button>
                                     </form>
-                                </li>
+                                </div>
+
                             {% endif %}
                         {% endfor %}
-                    </ul>
+
+                    </div>
                 {% else %}
-                    <p>No participation requests yet.</p>
+                    <div class="empty-request-state">
+                        <p>No participation requests yet.</p>
+                    </div>
                 {% endif %}
             {% endwith %}
-        </div>
+        </section>
     {% endif %}
 
-    <div>
-        {% if perms.activities.change_activity %}
-            <a href="{% url 'activities:update' activity.pk %}">Edit</a>
-        {% endif %}
+    {% if perms.activities.change_activity or perms.activities.delete_activity %}
+        <section class="detail-action-card management-card">
+            <h2>Manage Activity</h2>
+            <p>Update or delete this hiking activity.</p>
 
-        {% if perms.activities.delete_activity %}
-            <a href="{% url 'activities:delete' activity.pk %}">Delete</a>
-        {% endif %}
+            <div class="detail-buttons">
+
+                {% if perms.activities.change_activity %}
+                    <a href="{% url 'activities:update' activity.pk %}"
+                       class="button button-secondary">
+                        ✎ Edit Activity
+                    </a>
+                {% endif %}
+
+                {% if perms.activities.delete_activity %}
+                    <a href="{% url 'activities:delete' activity.pk %}"
+                       class="button button-danger">
+                        Delete Activity
+                    </a>
+                {% endif %}
+
+            </div>
+        </section>
+    {% endif %}
+
+    <div class="detail-bottom">
+        <a href="{% url 'activities:list' %}" class="button">
+            ← Back to Activities
+        </a>
     </div>
 
-    <p><a href="{% url 'activities:list' %}">Back to activities</a></p>
+</div>
+
 {% endblock %}

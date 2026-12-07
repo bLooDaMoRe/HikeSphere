@@ -1,33 +1,123 @@
 {% extends "base.html" %}
 
+{% block title %}Hiking Activities HikeSphere{% endblock %}
+
 {% block content %}
-    <h1>Activities</h1>
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">MEET THE HIKING COMMUNITY</span>
+        <h1>Explore Hiking Activities</h1>
+        <p class="page-intro">
+            Join outdoor adventures, meet other hikers and discover new trails together.
+        </p>
+    </div>
 
     {% if perms.activities.add_activity %}
-        <p><a href="{% url 'activities:create' %}">Add Activity</a></p>
+        <a href="{% url 'activities:create' %}" class="button">
+            + Create Activity
+        </a>
     {% endif %}
+</section>
+
+<div class="activity-count">
+    {{ activities|length }} upcoming activit{{ activities|length|pluralize:"y,ies" }}
+</div>
+
+<section class="activity-section">
 
     {% if activities %}
-        <ul>
+        <div class="activity-grid">
+
             {% for activity in activities %}
-                <li>
-                    <a href="{% url 'activities:detail' activity.pk %}">{{ activity.title }}</a>
-                    — {{ activity.trail.name }}
-                    | Difficulty: {{ activity.trail.difficulty }}
-                    | Distance: {{ activity.trail.distance }} km
-                    | Organizer: {{ activity.organizer }}
-                    | {{ activity.start_date|date:"d.m.Y H:i" }}
+                <article class="activity-card">
+
+                    <div class="activity-card-top">
+                        <span class="activity-status">
+                            🥾 Hiking Adventure
+                        </span>
+
+                        <span class="activity-date">
+                            {{ activity.start_date|date:"d.m.Y" }}
+                        </span>
+                    </div>
+
+                    <h3>{{ activity.title }}</h3>
+
+                    <p class="activity-trail">
+                        🏔️ {{ activity.trail.name }}
+                    </p>
+
+                    <div class="activity-details">
+
+                        <div class="activity-detail-item">
+                            <span>📍 Difficulty</span>
+                            <strong>{{ activity.trail.get_difficulty_display }}</strong>
+                        </div>
+
+                        <div class="activity-detail-item">
+                            <span>📏 Distance</span>
+                            <strong>{{ activity.trail.distance }} km</strong>
+                        </div>
+
+                        <div class="activity-detail-item">
+                            <span>🕒 Start time</span>
+                            <strong>{{ activity.start_date|date:"H:i" }}</strong>
+                        </div>
+
+                        <div class="activity-detail-item">
+                            <span>👤 Organizer</span>
+                            <strong>{{ activity.organizer }}</strong>
+                        </div>
+
+                    </div>
+
                     {% if activity.spots_left is not None %}
-                        | Free spots: {{ activity.spots_left }} / {{ activity.max_participants }}
-                    {% elif spots_left is not None %}
-                        | Free spots: {{ spots_left }} / {{ activity.max_participants }}
+                        <div class="activity-spots">
+                            <span>Available spots</span>
+                            <strong>
+                                {{ activity.spots_left }} / {{ activity.max_participants }}
+                            </strong>
+                        </div>
+
+                        <div class="spots-progress">
+                            <div class="spots-progress-bar"
+                                 style="width: {% widthratio activity.spots_left activity.max_participants 100 %}%;">
+                            </div>
+                        </div>
                     {% else %}
-                        | Max: {{ activity.max_participants }}
+                        <div class="activity-spots">
+                            <span>Maximum participants</span>
+                            <strong>{{ activity.max_participants }}</strong>
+                        </div>
                     {% endif %}
-                </li>
+
+                    <div class="activity-card-footer">
+                        <a href="{% url 'activities:detail' activity.pk %}"
+                           class="button">
+                            View Activity →
+                        </a>
+                    </div>
+
+                </article>
             {% endfor %}
-        </ul>
+
+        </div>
+
     {% else %}
-        <p>No upcoming activities have been added yet.</p>
+        <div class="empty-state">
+            <div class="empty-icon">🥾</div>
+            <h2>No upcoming activities</h2>
+            <p>There are no hiking activities scheduled at the moment.</p>
+
+            {% if perms.activities.add_activity %}
+                <a href="{% url 'activities:create' %}" class="button">
+                    Create First Activity
+                </a>
+            {% endif %}
+        </div>
     {% endif %}
+
+</section>
+
 {% endblock %}

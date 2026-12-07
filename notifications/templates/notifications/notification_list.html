@@ -1,26 +1,105 @@
+
 {% extends "base.html" %}
 
+{% block title %}My Notifications | HikeSphere{% endblock %}
+
 {% block content %}
-    <h1>My Notifications</h1>
+
+<section class="page-heading">
+    <div>
+        <span class="eyebrow">YOUR ACTIVITY</span>
+        <h1>My Notifications</h1>
+        <p class="page-intro">
+            Stay up to date with participation requests and activity updates.
+        </p>
+    </div>
+</section>
+
+<div class="notification-summary">
+    <div>
+        <span class="notification-summary-label">Total Notifications</span>
+        <strong>{{ notifications|length }}</strong>
+    </div>
+    <div>
+        <span class="notification-summary-label">Unread</span>
+        <strong>
+            {% with unread_count=notifications|dictsort:"is_read" %}
+                {% for notification in unread_count %}
+                    {% if not notification.is_read %}{% endif %}
+                {% endfor %}
+            {% endwith %}
+            {{ unread_notifications_count }}
+        </strong>
+    </div>
+</div>
+
+<section class="notification-section">
 
     {% if notifications %}
-        <ul>
-            {% for notification in notifications %}
-                <li>
-                    <p>{{ notification.message }}</p>
-                    <small>Created: {{ notification.created_at }}</small>
-                    <span>Status: {% if notification.is_read %}Read{% else %}Unread{% endif %}</span>
+        <div class="notification-list">
 
-                    {% if not notification.is_read %}
-                        <form method="post" action="{% url 'notifications:mark-read' notification.pk %}">
-                            {% csrf_token %}
-                            <button type="submit">Mark as Read</button>
-                        </form>
-                    {% endif %}
-                </li>
+            {% for notification in notifications %}
+                <article class="notification-card {% if not notification.is_read %}notification-unread{% else %}notification-read{% endif %}">
+
+                    <div class="notification-icon">
+                        {% if notification.is_read %}
+                            ✓
+                        {% else %}
+                            !
+                        {% endif %}
+                    </div>
+
+                    <div class="notification-content">
+                        <div class="notification-header">
+                            <h3>{{ notification.message }}</h3>
+
+                            {% if notification.is_read %}
+                                <span class="notification-status status-read">
+                                    Read
+                                </span>
+                            {% else %}
+                                <span class="notification-status status-unread">
+                                    Unread
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <p class="notification-date">
+                            {{ notification.created_at|date:"d.m.Y H:i" }}
+                        </p>
+
+                        {% if notification.link %}
+                            <a href="{{ notification.link }}"
+                               class="notification-link">
+                                View Details →
+                            </a>
+                        {% endif %}
+
+                        {% if not notification.is_read %}
+                            <form method="post"
+                                  action="{% url 'notifications:mark-read' notification.pk %}"
+                                  class="notification-action-form">
+                                {% csrf_token %}
+                                <button type="submit" class="button">
+                                    Mark as Read
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+
+                </article>
             {% endfor %}
-        </ul>
+
+        </div>
+
     {% else %}
-        <p>You have no notifications.</p>
+        <div class="empty-state">
+            <div class="empty-icon">✓</div>
+            <h2>You're all caught up!</h2>
+            <p>You don't have any notifications yet.</p>
+        </div>
     {% endif %}
+
+</section>
+
 {% endblock %}
