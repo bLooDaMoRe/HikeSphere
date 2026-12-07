@@ -1,6 +1,8 @@
-from rest_framework.test import APITestCase
-from rest_framework import status
+from django.test import TestCase
 from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
+
 from locations.models import Location
 from trails.models import Trail
 
@@ -109,3 +111,113 @@ class TrailAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]["name"], "Easy Trail")
+
+
+class TrailListViewTests(TestCase):
+
+    def setUp(self):
+        self.rila = Location.objects.create(
+            name="Rila",
+            country="Bulgaria",
+        )
+        self.pirin = Location.objects.create(
+            name="Pirin",
+            country="Bulgaria",
+        )
+
+        self.easy_short = Trail.objects.create(
+            name="Banderitsa Meadow",
+            location=self.pirin,
+            distance=4.0,
+            difficulty="easy",
+        )
+        self.hard_long = Trail.objects.create(
+            name="Musala Peak",
+            location=self.rila,
+            distance=18.5,
+            difficulty="hard",
+        )
+        self.easy_long = Trail.objects.create(
+            name="Seven Lakes Panorama",
+            location=self.rila,
+            distance=11.0,
+            difficulty="easy",
+        )
+        self.moderate_mid = Trail.objects.create(
+            name="Vihren Ridge",
+            location=self.pirin,
+            distance=9.2,
+            difficulty="moderate",
+        )
+
+    def test_trail_list_filters_by_difficulty(self):
+        response = self.client.get(reverse("trails:list"), {"difficulty": "easy"})
+
+        self.assertEqual(response.status_code, 200)
+        trails = list(response.context["trails"])
+        self.assertEqual(trails, [self.easy_short, self.easy_long])
+        self.assertContains(response, self.easy_short.name)
+        self.assertContains(response, self.easy_long.name)
+        self.assertNotContains(response, self.hard_long.name)
+        self.assertNotContains(response, self.moderate_mid.name)
+
+    def test_trail_list_filters_by_location(self):
+        response = self.client.get(reverse("trails:list"), {"location": self.rila.pk})
+
+        self.assertEqual(response.status_code, 200)
+        trails = list(response.context["trails"])
+        self.assertEqual(trails, [self.hard_long, self.easy_long])
+        self.assertNotContains(response, self.easy_short.name)
+        self.assertNotContains(response, self.moderate_mid.name)
+
+    def test_trail_list_sorts_by_name(self):
+        response = self.client.get(reverse("trails:list"), {"sort": "name"})
+
+        self.assertEqual(response.status_code, 200)
+        trails = list(response.context["trails"])
+        self.assertEqual(
+            [trail.name for trail in trails],
+            sorted([trail.name for trail in trails]),
+        )
+
+    def test_trail_list_sorts_by_distance_ascending(self):
+        response = self.client.get(reverse("trails:list"), {"sort": "distance"})
+
+        self.assertEqual(response.status_code, 200)
+        trails = list(response.context["trails"])
+        self.assertEqual(trails[0], self.easy_short)
+        self.assertEqual(
+            [trail.distance for trail in trails],
+            sorted([trail.distance for trail in trails]),
+        )
+
+    def test_trail_list_sorts_by_distance_descending(self):
+        response = self.client.get(reverse("trails:list"), {"sort": "-distance"})
+
+        self.assertEqual(response.status_code, 200)
+        trails = list(response.context["trails"])
+        self.assertEqual(trails[0], self.hard_long)
+        self.assertEqual(
+            [trail.distance for trail in trails],
+            sorted([trail.distance for trail in trails], reverse=True),
+        )
+
+    def test_trail_list_combines_filters_and_sorting(self):
+        response = self.client.get(
+            reverse("trails:list"),
+            {"difficulty": "easy", "sort": "-distance"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        trails = list(response.context["trails"])
+        self.assertEqual(trails, [self.easy_long, self.easy_short])
+
+    def test_trail_list_invalid_sort_uses_name(self):
+        response = self.client.get(reverse("trails:list"), {"sort": "invalid_field"})
+
+        self.assertEqual(response.status_code, 200)
+        trails = list(response.context["trails"])
+        self.assertEqual(
+            [trail.name for trail in trails],
+            sorted([trail.name for trail in trails]),
+        )

@@ -11,6 +11,7 @@ from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
 from favorites.models import Favorite
+from locations.models import Location
 from .forms import TrailForm
 from .models import Trail
 from .serializers import TrailSerializer
@@ -20,6 +21,29 @@ class TrailListView(ListView):
     model = Trail
     template_name = "trails/trail_list.html"
     context_object_name = "trails"
+    allowed_sort_fields = {"name", "-name", "distance", "-distance"}
+
+    def get_queryset(self):
+        queryset = Trail.objects.all()
+
+        difficulty = self.request.GET.get("difficulty")
+        if difficulty:
+            queryset = queryset.filter(difficulty=difficulty)
+
+        location = self.request.GET.get("location")
+        if location:
+            queryset = queryset.filter(location_id=location)
+
+        sort = self.request.GET.get("sort")
+        if sort not in self.allowed_sort_fields:
+            sort = "name"
+
+        return queryset.order_by(sort)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["locations"] = Location.objects.all()
+        return context
 
 
 class TrailDetailView(DetailView):

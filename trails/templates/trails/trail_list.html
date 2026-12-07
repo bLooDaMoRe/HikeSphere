@@ -1,7 +1,41 @@
 {% extends "base.html" %}
+{% load trail_filters %}
 
 {% block content %}
     <h1>Hiking Trails</h1>
+    <p>{% trail_count_label trails|length %}</p>
+
+    <form method="get">
+        <label for="difficulty">Difficulty:</label>
+        <select name="difficulty" id="difficulty">
+            <option value="" {% if not request.GET.difficulty %}selected{% endif %}>All difficulties</option>
+            <option value="easy" {% if request.GET.difficulty == "easy" %}selected{% endif %}>Easy</option>
+            <option value="moderate" {% if request.GET.difficulty == "moderate" %}selected{% endif %}>Moderate</option>
+            <option value="hard" {% if request.GET.difficulty == "hard" %}selected{% endif %}>Hard</option>
+        </select>
+
+        <label for="location">Location:</label>
+        <select name="location" id="location">
+            <option value="" {% if not request.GET.location %}selected{% endif %}>All locations</option>
+            {% for location in locations %}
+                <option value="{{ location.pk }}"
+                    {% if request.GET.location == location.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ location.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="sort">Sort by:</label>
+        <select name="sort" id="sort">
+            <option value="name" {% if not request.GET.sort or request.GET.sort == "name" %}selected{% endif %}>Name (A-Z)</option>
+            <option value="-name" {% if request.GET.sort == "-name" %}selected{% endif %}>Name (Z-A)</option>
+            <option value="distance" {% if request.GET.sort == "distance" %}selected{% endif %}>Distance (Shortest first)</option>
+            <option value="-distance" {% if request.GET.sort == "-distance" %}selected{% endif %}>Distance (Longest first)</option>
+        </select>
+
+        <button type="submit">Apply Filters</button>
+        <a href="{% url 'trails:list' %}">Reset</a>
+    </form>
 
     {% if perms.trails.add_trail %}
         <p><a href="{% url 'trails:create' %}">Add Trail</a></p>
@@ -12,7 +46,7 @@
             {% for trail in trails %}
                 <li>
                     <a href="{% url 'trails:detail' trail.pk %}">{{ trail.name }}</a>
-                    — {{ trail.location }} | {{ trail.distance }} km | {{ trail.get_difficulty_display }}
+                    — {{ trail.location }} | {{ trail.distance }} km | {{ trail.difficulty|difficulty_label }}
                 </li>
             {% endfor %}
         </ul>

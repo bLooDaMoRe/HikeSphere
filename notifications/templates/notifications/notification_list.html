@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>My Notifications</h1>
+
+    {% if notifications %}
+        <ul>
+            {% for notification in notifications %}
+                <li>
+                    <p>{{ notification.message }}</p>
+                    <small>Created: {{ notification.created_at }}</small>
+                    <span>Status: {% if notification.is_read %}Read{% else %}Unread{% endif %}</span>
+
+                    {% if not notification.is_read %}
+                        <form method="post" action="{% url 'notifications:mark-read' notification.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Mark as Read</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>You have no notifications.</p>
+    {% endif %}
+{% endblock %}

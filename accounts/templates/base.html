@@ -19,6 +19,9 @@
 
             {% if user.is_authenticated %}
                 <a href="{% url 'favorites:list' %}">Favorites</a>
+                <a href="{% url 'notifications:list' %}">
+                    Notifications{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}
+                </a>
                 <a href="{% url 'profile' %}">My Profile</a>
 
                 <form method="post" action="{% url 'logout' %}">
