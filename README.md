@@ -1,6 +1,13 @@
+
 # HikeSphere
 
 HikeSphere is a Django web application for discovering hiking trails, exploring locations, organizing hiking activities, and sharing trail reviews.
+
+## Live Demo
+
+Explore the deployed application:
+
+**[HikeSphere Live Demo](https://hikesphere.onrender.com)**
 
 ## Features
 
@@ -12,6 +19,7 @@ HikeSphere is a Django web application for discovering hiking trails, exploring 
 - Favorite trails
 - Trail reviews and ratings
 - Role-based access control with Hikers and Trail Managers groups
+- Automatic creation of user groups and permissions after database migrations
 - REST API for hiking trails
 - PostgreSQL database
 - Static files and profile image uploads
@@ -64,6 +72,11 @@ HikeSphere is a Django web application for discovering hiking trails, exploring 
    ```bash
    python manage.py migrate
    ```
+
+   The application automatically creates the following groups and assigns their permissions after migrations:
+
+   - **Hikers** – permissions to view trails, locations, and activities, and to add and view favorite trails.
+   - **Trail Managers** – permissions to manage trails, categories, features, and locations, and to view activities.
 
 6. Create an administrator:
 
@@ -128,6 +141,12 @@ Run the automated tests:
 python manage.py test
 ```
 
-## License
+## Deployment
+
+The application is deployed on Render and uses PostgreSQL.
+
+Database migrations automatically create the required user groups and assign their permissions.
+
+## Project Information
 
 This project was developed as an individual educational project for the Django Advanced course at SoftUni.
