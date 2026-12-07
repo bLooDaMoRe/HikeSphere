@@ -1,3 +1,4 @@
+
 from datetime import date, timedelta
 
 from django.test import TestCase
@@ -11,7 +12,7 @@ from .forms import UserUpdateForm
 class RegistrationTests(TestCase):
 
     def setUp(self):
-        self.hikers_group = Group.objects.create(name="Hikers")
+        self.hikers_group, _ = Group.objects.get_or_create(name="Hikers")
 
     def test_registration_page_returns_200(self):
         response = self.client.get(reverse("register"))
